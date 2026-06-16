@@ -19,6 +19,7 @@ let appState = {
 // DOM Elements
 const elements = {
   refreshBtn: document.getElementById('refresh-btn'),
+  exportCsvBtn: document.getElementById('export-csv-btn'),
   lastUpdatedTime: document.getElementById('last-updated-time'),
   searchInput: document.getElementById('search-input'),
   filterPills: document.getElementById('filter-pills'),
@@ -40,6 +41,13 @@ function setupEventListeners() {
   elements.refreshBtn.addEventListener('click', () => {
     fetchUpdates(true);
   });
+
+  // Export to CSV Button
+  if (elements.exportCsvBtn) {
+    elements.exportCsvBtn.addEventListener('click', () => {
+      exportToCSV();
+    });
+  }
 
   // Search Input
   elements.searchInput.addEventListener('input', (e) => {
@@ -211,12 +219,30 @@ function renderUpdatesList() {
           <span class="select-circle"></span>
           <span>${isSelected ? 'Selected for Tweet' : 'Select to Tweet'}</span>
         </div>
+        <button class="btn-card-copy" title="Copy raw text to clipboard">
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          <span>Copy</span>
+        </button>
       </div>
     `;
 
     // Click handler to select card
     card.addEventListener('click', () => {
       selectUpdate(update.id);
+    });
+
+    // Copy card text button handler
+    const copyCardBtn = card.querySelector('.btn-card-copy');
+    copyCardBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); // Prevent card selection for tweet
+      navigator.clipboard.writeText(update.text)
+        .then(() => {
+          showToast('Copied release note text to clipboard!');
+        })
+        .catch(err => {
+          console.error('Copy failed:', err);
+          showToast('Failed to copy text.');
+        });
     });
 
     currentGroupContainer.appendChild(card);
@@ -447,4 +473,55 @@ function showToast(message) {
   toastTimeout = setTimeout(() => {
     elements.toast.classList.remove('show');
   }, 3000);
+}
+
+// Export current filtered updates to CSV file
+function exportToCSV() {
+  const { filteredUpdates } = appState;
+  if (!filteredUpdates || filteredUpdates.length === 0) {
+    showToast('No updates to export.');
+    return;
+  }
+
+  // Define headers
+  const headers = ['Date', 'Type', 'Clean Text', 'Link'];
+  
+  // Helper to escape CSV fields
+  const escapeCSV = (text) => {
+    if (text === null || text === undefined) return '';
+    let escaped = String(text).replace(/"/g, '""'); // Escape double quotes
+    if (escaped.includes(',') || escaped.includes('\n') || escaped.includes('"')) {
+      escaped = `"${escaped}"`;
+    }
+    return escaped;
+  };
+
+  // Build CSV rows
+  const csvRows = [];
+  csvRows.push(headers.join(',')); // Add header row
+
+  filteredUpdates.forEach(update => {
+    const row = [
+      escapeCSV(update.date),
+      escapeCSV(update.type),
+      escapeCSV(update.text),
+      escapeCSV(update.link)
+    ];
+    csvRows.push(row.join(','));
+  });
+
+  const csvContent = csvRows.join('\n');
+  
+  // Create download link
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `bigquery_release_notes_${new Date().toISOString().slice(0,10)}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  showToast(`Successfully exported ${filteredUpdates.length} updates to CSV!`);
 }
