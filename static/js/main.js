@@ -20,6 +20,7 @@ let appState = {
 const elements = {
   refreshBtn: document.getElementById('refresh-btn'),
   exportCsvBtn: document.getElementById('export-csv-btn'),
+  themeToggle: document.getElementById('theme-toggle'),
   lastUpdatedTime: document.getElementById('last-updated-time'),
   searchInput: document.getElementById('search-input'),
   filterPills: document.getElementById('filter-pills'),
@@ -32,6 +33,7 @@ const elements = {
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
   setupEventListeners();
+  initTheme();
   fetchUpdates(false);
 });
 
@@ -46,6 +48,13 @@ function setupEventListeners() {
   if (elements.exportCsvBtn) {
     elements.exportCsvBtn.addEventListener('click', () => {
       exportToCSV();
+    });
+  }
+
+  // Theme Toggle Button
+  if (elements.themeToggle) {
+    elements.themeToggle.addEventListener('click', () => {
+      toggleTheme();
     });
   }
 
@@ -524,4 +533,39 @@ function exportToCSV() {
   document.body.removeChild(link);
   
   showToast(`Successfully exported ${filteredUpdates.length} updates to CSV!`);
+}
+
+// Initialize Theme from LocalStorage
+function initTheme() {
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  if (savedTheme === 'light') {
+    document.body.classList.add('light-theme');
+    updateThemeIcon('light');
+  } else {
+    document.body.classList.remove('light-theme');
+    updateThemeIcon('dark');
+  }
+}
+
+// Toggle Theme between light and dark
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light-theme');
+  const theme = isLight ? 'light' : 'dark';
+  localStorage.setItem('theme', theme);
+  updateThemeIcon(theme);
+  showToast(`Switched to ${theme} theme!`);
+}
+
+// Update the toggle button icon
+function updateThemeIcon(theme) {
+  if (!elements.themeToggle) return;
+  const darkIcon = elements.themeToggle.querySelector('.theme-icon-dark');
+  const lightIcon = elements.themeToggle.querySelector('.theme-icon-light');
+  if (theme === 'light') {
+    darkIcon.style.display = 'none';
+    lightIcon.style.display = 'block';
+  } else {
+    darkIcon.style.display = 'block';
+    lightIcon.style.display = 'none';
+  }
 }

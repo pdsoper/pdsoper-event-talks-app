@@ -43,6 +43,70 @@
   --twitter-hover: hsl(203, 89%, 46%);
 }
 
+/* Modern Light Theme Override */
+body.light-theme {
+  --bg-color: hsl(210, 20%, 96%);
+  --surface-color: hsl(0, 0%, 100%);
+  --surface-hover: hsl(210, 20%, 90%);
+  --border-color: hsl(214, 16%, 85%);
+  --border-focus: hsl(243, 75%, 59%);
+  --border-selected: hsl(199, 89%, 40%);
+  
+  --text-primary: hsl(222, 47%, 12%);
+  --text-secondary: hsl(215, 20%, 35%);
+  --text-muted: hsl(215, 16%, 50%);
+  
+  /* Readable badge colors for light theme */
+  --color-feature-bg: hsla(142, 72%, 92%, 0.85);
+  --color-feature-text: hsl(142, 76%, 25%);
+  --color-feature-border: hsla(142, 76%, 35%, 0.25);
+  
+  --color-issue-bg: hsla(0, 84%, 94%, 0.85);
+  --color-issue-text: hsl(0, 84%, 35%);
+  --color-issue-border: hsla(0, 84%, 45%, 0.25);
+  
+  --color-change-bg: hsla(32, 95%, 92%, 0.85);
+  --color-change-text: hsl(32, 95%, 30%);
+  --color-change-border: hsla(32, 95%, 45%, 0.25);
+  
+  --color-dep-bg: hsla(48, 96%, 90%, 0.85);
+  --color-dep-text: hsl(48, 96%, 25%);
+  --color-dep-border: hsla(48, 96%, 40%, 0.25);
+
+  --color-info-bg: hsla(199, 89%, 94%, 0.85);
+  --color-info-text: hsl(199, 89%, 30%);
+  --color-info-border: hsla(199, 89%, 40%, 0.25);
+}
+
+body.light-theme {
+  background-image: radial-gradient(circle at 50% 0%, hsl(210, 20%, 88%) 0%, var(--bg-color) 70%);
+}
+
+body.light-theme .card-content code {
+  background-color: hsl(210, 20%, 90%);
+  color: hsl(32, 95%, 25%);
+}
+
+body.light-theme .panel {
+  box-shadow: 0 8px 32px hsla(222, 47%, 4%, 0.06);
+}
+
+body.light-theme .note-card:hover {
+  box-shadow: 0 6px 20px hsla(222, 47%, 4%, 0.05);
+}
+
+/* Icon Button Helper */
+.btn-icon {
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
